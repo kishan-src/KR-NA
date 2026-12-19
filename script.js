@@ -447,10 +447,23 @@ document.addEventListener('DOMContentLoaded', () => {
     fluteAudio.loop = true;
   }
 
-  let isPlayingAudio = false;
+  const DEFAULT_FLUTE_VOLUME = 0.7;
+  fluteAudio.volume = DEFAULT_FLUTE_VOLUME;
+
+  let isPlayingAudio = !fluteAudio.paused;
   let fadeInterval = null;
 
-  function fadeInAudio(audio, targetVolume = 0.85, durationMs = 800) {
+  function syncAudioUI(playing) {
+    isPlayingAudio = playing;
+    if (emblemBtn) emblemBtn.classList.toggle('playing', playing);
+    if (audioStatusText) audioStatusText.textContent = playing ? 'PLAYING' : 'FLUTE';
+  }
+
+  if (isPlayingAudio) {
+    syncAudioUI(true);
+  }
+
+  function fadeInAudio(audio, targetVolume = DEFAULT_FLUTE_VOLUME, durationMs = 800) {
     if (fadeInterval) clearInterval(fadeInterval);
     audio.volume = 0;
     const stepTime = 40;
@@ -481,31 +494,25 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function startDivineAudio() {
-    isPlayingAudio = true;
-    emblemBtn.classList.add('playing');
-    audioStatusText.textContent = 'PLAYING';
+    syncAudioUI(true);
     showToast('♪ Divine Bansuri Flute Harmony Playing');
 
     const playPromise = fluteAudio.play();
     if (playPromise !== undefined) {
       playPromise
         .then(() => {
-          fadeInAudio(fluteAudio, 0.85, 800);
+          fadeInAudio(fluteAudio, DEFAULT_FLUTE_VOLUME, 800);
         })
         .catch((err) => {
           console.warn('Playback blocked or failed:', err);
-          isPlayingAudio = false;
-          emblemBtn.classList.remove('playing');
-          audioStatusText.textContent = 'FLUTE';
+          syncAudioUI(false);
           showToast('Click again to allow audio playback');
         });
     }
   }
 
   function stopDivineAudio() {
-    isPlayingAudio = false;
-    emblemBtn.classList.remove('playing');
-    audioStatusText.textContent = 'FLUTE';
+    syncAudioUI(false);
     showToast('Divine Harmony Paused');
 
     fadeOutAudio(fluteAudio, 500, () => {
@@ -513,11 +520,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  fluteAudio.addEventListener('play', () => {
+    if (!isPlayingAudio) {
+      syncAudioUI(true);
+    }
+  });
+
+  fluteAudio.addEventListener('pause', () => {
+    if (isPlayingAudio) {
+      syncAudioUI(false);
+    }
+  });
+
   fluteAudio.addEventListener('ended', () => {
     if (!fluteAudio.loop) {
-      isPlayingAudio = false;
-      emblemBtn.classList.remove('playing');
-      audioStatusText.textContent = 'FLUTE';
+      syncAudioUI(false);
     }
   });
 
@@ -898,11 +915,21 @@ document.addEventListener('DOMContentLoaded', () => {
         <p class="leela-verse-hindi">${quotedHindi}</p>
         <p class="leela-verse-english">${quotedEnglish}</p>
       </div>
+      <div class="leela-card-actions">
+        <span class="leela-card-lang-hint">संस्कृत • हिन्दी • English</span>
+        <button type="button" class="leela-story-trigger" aria-expanded="false">
+          <span>पूर्ण कथा • FULL STORY</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.2" fill="none" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
     `;
     return card;
   }
 
   function renderLeelasPage(page, shouldScroll = true) {
+    if (window.closeLeelaAside) window.closeLeelaAside();
     currentLeelasPage = page;
     const dataset = window.KRISHNA_LEELAS;
     if (!dataset || !leelasCardsGrid) return;
@@ -1020,6 +1047,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderLeelasPage(1, false);
+    if (window.initLeelaAsideController) window.initLeelaAsideController();
   }
 
   // ==========================================================================
@@ -1027,6 +1055,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
+      if (window.closeLeelaAside) window.closeLeelaAside();
       const query = e.target.value.trim().toLowerCase();
       if (searchClearBtn) {
         searchClearBtn.style.display = query.length > 0 ? 'flex' : 'none';
@@ -1128,6 +1157,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // If Leelas view is activated, initialize cards
     if (navName === 'leelas') {
       initLeelasView();
+    } else if (window.closeLeelaAside) {
+      window.closeLeelaAside();
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });

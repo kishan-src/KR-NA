@@ -604,9 +604,10 @@
       // 1. Play Web Audio Ceramic Crack + Splash + Flute Chord
       this.audio.playSmashSound();
 
-      // 2. Trigger Flute Background Audio if element exists
+      // 2. Trigger Flute Background Audio at 70% volume (reduced by 30%) if element exists
       const fluteAudio = document.getElementById('fluteAudio');
       if (fluteAudio) {
+        fluteAudio.volume = 0.7;
         fluteAudio.play().catch(() => {});
       }
 

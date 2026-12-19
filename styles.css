@@ -200,14 +200,14 @@ html, body {
   display: none;
   width: 100%;
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  translate: 0 14px;
+  transition: opacity 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .spa-view.active {
   display: block;
   opacity: 1;
-  transform: translateY(0);
+  translate: none;
 }
 
 #view-home.spa-view.active {
@@ -226,11 +226,46 @@ html, body {
 }
 
 #view-leelas.spa-view {
+  position: relative;
+  z-index: 2;
   max-width: 1380px;
   margin: 0 auto;
   padding-top: 1.5rem;
   padding-bottom: 4rem;
   width: 100%;
+}
+
+/* iOS Frosted Glass Background Fade Scrim when hovering Leelas sections */
+.hero-container::after,
+body.leelas-page-body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(225, 234, 250, 0.12) 0%,
+    rgba(165, 182, 214, 0.06) 45%,
+    rgba(8, 12, 22, 0.24) 100%
+  );
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+  opacity: 0;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-container:not(:has(#view-leelas.active))::after {
+  display: none;
+}
+
+.hero-container:has(#view-leelas.active :is(.leela-card, .leela-page-tab, .leelas-verse-card, .stat-pill):is(:hover, :focus-visible))::after,
+.hero-container:has(#view-leelas.active .leela-card:is(:focus-within, .is-story-active))::after,
+body.leelas-page-body:has(:is(.leela-card, .leela-page-tab, .leelas-verse-card, .stat-pill):is(:hover, :focus-visible))::after,
+body.leelas-page-body:has(.leela-card:is(:focus-within, .is-story-active))::after,
+body.leela-aside-open .hero-container:has(#view-leelas.active)::after,
+body.leelas-page-body.leela-aside-open::after {
+  opacity: 1;
 }
 
 /* Hide right vertical progress rail when viewing About, Leelas, or Darshan */
@@ -2276,6 +2311,36 @@ html, body, *, *::before, *::after {
    ========================================================================== */
 :root {
   --font-hindi: 'Noto Sans Devanagari', 'Montserrat', -apple-system, sans-serif;
+  --ios-glass-hover-bg: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(235, 243, 255, 0.13) 48%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  --ios-glass-hover-blur: blur(32px) saturate(195%) brightness(1.16);
+  --ios-glass-hover-border: rgba(255, 255, 255, 0.42);
+  --ios-glass-hover-shadow:
+    0 24px 54px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 0 32px rgba(240, 203, 125, 0.16);
+  --liquid-glass-card-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(185, 238, 255, 0.025) 35%,
+    rgba(255, 255, 255, 0.01) 68%,
+    rgba(190, 240, 255, 0.055) 100%
+  );
+  --liquid-glass-card-hover-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(195, 244, 255, 0.045) 35%,
+    rgba(255, 255, 255, 0.015) 68%,
+    rgba(195, 242, 255, 0.085) 100%
+  );
+  --liquid-glass-card-blur: blur(5px) saturate(165%) brightness(1.04);
+  --liquid-glass-card-hover-blur: blur(8px) saturate(185%) brightness(1.08);
 }
 
 .leelas-modal-backdrop {
@@ -2399,8 +2464,12 @@ html, body, *, *::before, *::after {
 }
 
 .leela-page-tab {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   padding: 0.65rem 0.75rem;
   display: flex;
@@ -2409,7 +2478,32 @@ html, body, *, *::before, *::after {
   gap: 0.2rem;
   cursor: pointer;
   text-align: left;
-  transition: all 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  translate: 0 0;
+  scale: 1;
+  transition:
+    translate 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    background 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.32s ease,
+    backdrop-filter 0.28s ease;
+}
+
+.leela-page-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 38%,
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
 }
 
 .leela-page-tab .page-num {
@@ -2436,16 +2530,63 @@ html, body, *, *::before, *::after {
   letter-spacing: 0.04em;
 }
 
-.leela-page-tab:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(240, 203, 125, 0.45);
-  transform: translateY(-2px);
+.leela-page-tab:is(:hover, :focus-visible) {
+  z-index: 6;
+  background: var(--ios-glass-hover-bg);
+  backdrop-filter: var(--ios-glass-hover-blur);
+  -webkit-backdrop-filter: var(--ios-glass-hover-blur);
+  border-color: var(--ios-glass-hover-border);
+  box-shadow: var(--ios-glass-hover-shadow);
+}
+
+.leela-page-tab:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+
+.leela-page-tab:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+
+.leela-page-tab:is(:hover, :focus-visible) .page-range {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leela-page-tab:is(:hover, :focus-visible) {
+    translate: 0 -5px;
+    scale: 1.02;
+  }
+
+  .leela-page-tab:active {
+    translate: 0 -2px;
+    scale: 0.985;
+  }
+}
+
+.leelas-pages-nav:has(.leela-page-tab:is(:hover, :focus-visible)) .leela-page-tab:not(:hover, :focus-visible) {
+  opacity: 0.66;
+}
+
+.leelas-pages-nav:has(.leela-page-tab:is(:hover, :focus-visible)) .leela-page-tab.active:not(:hover, :focus-visible) {
+  opacity: 0.84;
 }
 
 .leela-page-tab.active {
   background: rgba(240, 203, 125, 0.14);
   border-color: var(--accent-gold);
   box-shadow: 0 0 20px var(--accent-gold-glow), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.leela-page-tab.active:is(:hover, :focus-visible) {
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(240, 203, 125, 0.2) 50%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  border-color: #ffe39b;
+  box-shadow: var(--ios-glass-hover-shadow), 0 0 26px var(--accent-gold-glow);
 }
 
 .leela-page-tab.active .page-name {
@@ -2555,27 +2696,93 @@ html, body, *, *::before, *::after {
   background: rgba(240, 203, 125, 0.65);
 }
 
-/* Single Leela Card */
+/* Single Leela Card (Transparent Liquid Glass Outer Shell) */
 .leela-card {
   position: relative;
-  background: rgba(255, 255, 255, 0.035);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
+  z-index: 1;
+  background: var(--liquid-glass-card-bg);
+  backdrop-filter: var(--liquid-glass-card-blur);
+  -webkit-backdrop-filter: var(--liquid-glass-card-blur);
+  border: 1px solid rgba(210, 245, 255, 0.28);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid rgba(130, 215, 255, 0.22);
+  border-radius: 16px;
   padding: 1.4rem 1.3rem;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  translate: 0 0;
+  scale: 1;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.62),
+    inset 0 4px 16px rgba(175, 235, 255, 0.1),
+    inset 0 -2px 8px rgba(72, 202, 228, 0.12);
+  transition:
+    translate 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease,
+    filter 0.32s ease,
+    background 0.32s ease,
+    border-color 0.32s ease,
+    box-shadow 0.36s ease,
+    backdrop-filter 0.32s ease;
   overflow: visible;
 }
 
-.leela-card:hover {
-  background: rgba(255, 255, 255, 0.065);
-  border-color: rgba(240, 203, 125, 0.3);
-  transform: translateY(-4px);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75), 0 0 25px rgba(240, 203, 125, 0.12);
+.leela-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(195, 242, 255, 0.05) 26%,
+    transparent 52%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+}
+
+.leela-card:is(:hover, :focus-within, .is-story-active) {
+  z-index: 10;
+  background: var(--liquid-glass-card-hover-bg);
+  backdrop-filter: var(--liquid-glass-card-hover-blur);
+  -webkit-backdrop-filter: var(--liquid-glass-card-hover-blur);
+  border-color: rgba(215, 245, 255, 0.56);
+  border-top-color: rgba(255, 255, 255, 0.94);
+  border-bottom-color: rgba(130, 215, 255, 0.36);
+  box-shadow:
+    0 24px 52px -10px rgba(0, 0, 0, 0.65),
+    0 0 26px rgba(100, 220, 255, 0.16),
+    inset 0 1.5px 2.5px rgba(255, 255, 255, 0.85),
+    inset 0 6px 20px rgba(180, 240, 255, 0.16),
+    inset 0 -2px 10px rgba(72, 202, 228, 0.18);
+}
+
+.leela-card:is(:hover, :focus-within, .is-story-active)::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leela-card:is(:hover, :focus-within, .is-story-active) {
+    translate: 0 -8px;
+    scale: 1.015;
+  }
+}
+
+.leelas-cards-grid:has(.leela-card:is(:hover, :focus-within, .is-story-active)) .leela-card:not(:hover, :focus-within, .is-story-active) {
+  opacity: 0.62;
+  filter: saturate(0.84) brightness(0.88);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leelas-cards-grid:has(.leela-card:is(:hover, :focus-within, .is-story-active)) .leela-card:not(:hover, :focus-within, .is-story-active) {
+    scale: 0.99;
+  }
 }
 
 .leela-card-top {
@@ -2604,8 +2811,14 @@ html, body, *, *::before, *::after {
   font-family: var(--font-hindi);
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.68);
   letter-spacing: 0.04em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+  transition: color 0.25s ease;
+}
+
+.leela-card:is(:hover, :focus-within, .is-story-active) .leela-category-badge {
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .leela-titles-wrap {
@@ -2620,10 +2833,11 @@ html, body, *, *::before, *::after {
   font-weight: 700;
   color: #ffffff;
   line-height: 1.35;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
   transition: color 0.2s ease;
 }
 
-.leela-card:hover .leela-title-hindi {
+.leela-card:is(:hover, :focus-within, .is-story-active) .leela-title-hindi {
   color: var(--accent-gold);
 }
 
@@ -2631,8 +2845,14 @@ html, body, *, *::before, *::after {
   font-family: var(--font-display);
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.76);
   letter-spacing: 0.04em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  transition: color 0.25s ease;
+}
+
+.leela-card:is(:hover, :focus-within, .is-story-active) .leela-title-english {
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .leela-card-divider {
@@ -2642,7 +2862,7 @@ html, body, *, *::before, *::after {
   margin: 0.1rem 0;
 }
 
-/* Sacred Verse Format for Each Leela (Matching Header Inscription Style) */
+/* Sacred Verse Format for Each Leela (Inner Frosted Glass Text Box) */
 .leela-verse-box,
 .leela-narrative-group,
 .leela-body-wrap {
@@ -2652,7 +2872,9 @@ html, body, *, *::before, *::after {
   justify-content: center;
   text-align: center;
   gap: 0.65rem;
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(18, 24, 40, 0.48);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
   border: 1px solid rgba(240, 203, 125, 0.28);
   border-top: 1.2px solid rgba(255, 255, 255, 0.35);
   border-radius: 14px;
@@ -2662,12 +2884,15 @@ html, body, *, *::before, *::after {
   transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.leela-card:hover .leela-verse-box,
-.leela-card:hover .leela-narrative-group,
-.leela-card:hover .leela-body-wrap {
-  background: rgba(255, 255, 255, 0.055);
-  border-color: rgba(240, 203, 125, 0.5);
-  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.7), 0 0 20px rgba(240, 203, 125, 0.12), inset 0 1px 1.5px rgba(255, 255, 255, 0.2);
+.leela-card:is(:hover, :focus-within, .is-story-active) .leela-verse-box,
+.leela-card:is(:hover, :focus-within, .is-story-active) .leela-narrative-group,
+.leela-card:is(:hover, :focus-within, .is-story-active) .leela-body-wrap {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.12) 0%, rgba(28, 36, 56, 0.58) 100%);
+  backdrop-filter: blur(30px) saturate(190%) brightness(1.06);
+  -webkit-backdrop-filter: blur(30px) saturate(190%) brightness(1.06);
+  border-color: rgba(240, 203, 125, 0.45);
+  border-top-color: rgba(255, 255, 255, 0.56);
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6), 0 0 20px rgba(240, 203, 125, 0.14), inset 0 1px 1.5px rgba(255, 255, 255, 0.35);
 }
 
 .leela-verse-hindi,
@@ -2740,6 +2965,11 @@ html, body, *, *::before, *::after {
   background-size: cover;
   background-position: center;
   box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.75);
+  transition: border-color 0.3s ease;
+}
+
+.leela-card:is(:hover, :focus-within, .is-story-active) .leela-illustration-panel {
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .leela-illustration-panel::after {
@@ -2754,12 +2984,15 @@ html, body, *, *::before, *::after {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  scale: 1;
   filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.75));
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: scale 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.leela-card:hover .leela-svg-art {
-  transform: scale(1.05);
+@media (prefers-reduced-motion: no-preference) {
+  .leela-card:is(:hover, :focus-within, .is-story-active) .leela-svg-art {
+    scale: 1.05;
+  }
 }
 
 .page-transitioning {
@@ -3072,13 +3305,40 @@ html, body, *, *::before, *::after {
 }
 
 .leelas-verse-card {
-  background: rgba(255, 255, 255, 0.035);
+  position: relative;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
   border: 1px solid rgba(240, 203, 125, 0.28);
   border-radius: 16px;
   padding: 1.3rem 2.2rem;
   margin-top: 0.4rem;
   max-width: 840px;
+  translate: 0 0;
+  scale: 1;
   box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  transition:
+    translate 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.32s ease,
+    backdrop-filter 0.3s ease;
+}
+
+.leelas-verse-card:hover {
+  background: var(--ios-glass-hover-bg);
+  backdrop-filter: var(--ios-glass-hover-blur);
+  -webkit-backdrop-filter: var(--ios-glass-hover-blur);
+  border-color: var(--ios-glass-hover-border);
+  box-shadow: var(--ios-glass-hover-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leelas-verse-card:hover {
+    translate: 0 -4px;
+    scale: 1.01;
+  }
 }
 
 .leelas-stats-bar {
@@ -3094,10 +3354,36 @@ html, body, *, *::before, *::after {
   align-items: center;
   gap: 0.6rem;
   padding: 0.45rem 1.15rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 9999px;
+  translate: 0 0;
+  scale: 1;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  transition:
+    translate 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.3s ease,
+    backdrop-filter 0.28s ease;
+}
+
+.stat-pill:hover {
+  background: var(--ios-glass-hover-bg);
+  backdrop-filter: var(--ios-glass-hover-blur);
+  -webkit-backdrop-filter: var(--ios-glass-hover-blur);
+  border-color: var(--ios-glass-hover-border);
+  box-shadow: var(--ios-glass-hover-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stat-pill:hover {
+    translate: 0 -3px;
+    scale: 1.025;
+  }
 }
 
 .stat-num {
@@ -3484,6 +3770,600 @@ html, body, *, *::before, *::after {
   color: #ffffff;
   line-height: 1;
   padding-right: 0.25rem;
+}
+
+/* ==========================================================================
+   Leela Card Footer Trigger & Floating Layered Aside Story Card
+   iPhone Unlock Depth Cascade + Sanskrit -> Hindi / English Live Translation
+   ========================================================================== */
+.leela-card-actions {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.leela-card-lang-hint {
+  font-family: var(--font-hindi);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.66);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  transition: color 0.25s ease;
+}
+
+.leela-card:is(:hover, :focus-within, .is-story-active) .leela-card-lang-hint {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.leela-story-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(240, 203, 125, 0.32);
+  border-top-color: rgba(255, 255, 255, 0.36);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--accent-gold);
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  scale: 1;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, scale 0.2s ease;
+}
+
+.leela-story-trigger:hover,
+.leela-story-trigger[aria-expanded="true"] {
+  background: rgba(240, 203, 125, 0.2);
+  border-color: rgba(255, 232, 166, 0.75);
+  color: #fff8e2;
+  box-shadow: 0 0 18px rgba(240, 203, 125, 0.26);
+}
+
+.leela-story-trigger:focus-visible,
+.leela-aside-close-btn:focus-visible,
+.translator-pill:focus-visible,
+.leela-aside-story-scroll:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leela-story-trigger:active {
+    scale: 0.96;
+  }
+}
+
+/* Floating Transparent Liquid Glass Aside Story Card */
+.leela-story-aside {
+  position: fixed;
+  z-index: 120;
+  width: min(470px, 36vw);
+  max-height: min(80vh, 630px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.78rem;
+  padding: 1.2rem;
+  border-radius: 22px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(190, 242, 255, 0.038) 34%,
+    rgba(255, 255, 255, 0.012) 68%,
+    rgba(195, 242, 255, 0.075) 100%
+  );
+  backdrop-filter: blur(8px) saturate(185%) brightness(1.07);
+  -webkit-backdrop-filter: blur(8px) saturate(185%) brightness(1.07);
+  border: 1px solid rgba(210, 245, 255, 0.44);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-bottom: 1.2px solid rgba(130, 215, 255, 0.34);
+  box-shadow:
+    0 32px 75px -12px rgba(0, 0, 0, 0.78),
+    0 0 28px rgba(100, 220, 255, 0.14),
+    inset 0 1.5px 2.5px rgba(255, 255, 255, 0.86),
+    inset 0 6px 22px rgba(175, 235, 255, 0.14),
+    inset 0 -2px 10px rgba(72, 202, 228, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: perspective(1200px) translate3d(-18px, 10px, -60px) scale(0.86);
+  transition:
+    opacity 0.22s ease,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.22s ease;
+}
+
+.leela-story-aside[data-side="left"] {
+  transform-origin: right center;
+  transform: perspective(1200px) translate3d(18px, 10px, -60px) scale(0.86);
+}
+
+.leela-story-aside[data-side="center"] {
+  transform-origin: center center;
+}
+
+/* Invisible pointer hover-bridge connecting source card and aside card */
+.leela-story-aside::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  pointer-events: auto;
+}
+
+.leela-story-aside[data-side="right"]::after {
+  left: -24px;
+}
+
+.leela-story-aside[data-side="left"]::after {
+  right: -24px;
+}
+
+.leela-story-aside[data-side="center"]::after {
+  display: none;
+}
+
+.leela-aside-glass-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(190, 240, 255, 0.05) 26%,
+    transparent 52%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.leela-story-aside > .leela-aside-layer {
+  position: relative;
+  z-index: 1;
+}
+
+.leela-story-aside.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: perspective(1200px) translate3d(0, 0, 0) scale(1);
+}
+
+/* Layer-by-Layer iPhone Unlock Depth Cascade (apps flying forward toward screen) */
+@keyframes iosUnlockOpacity {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes iosUnlockChassis {
+  from {
+    transform: perspective(1200px) translate3d(var(--unlock-x, -20px), 16px, -110px) scale(0.8);
+  }
+  to {
+    transform: perspective(1200px) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes iosUnlockLayer {
+  from {
+    transform: perspective(1200px) translate3d(0, 22px, -75px) scale(0.84);
+    filter: blur(5px);
+  }
+  to {
+    transform: perspective(1200px) translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes iosTranslateMorph {
+  from {
+    opacity: 0.25;
+    filter: blur(4px);
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leela-story-aside[data-side="right"] {
+    --unlock-x: -24px;
+  }
+
+  .leela-story-aside[data-side="left"] {
+    --unlock-x: 24px;
+  }
+
+  .leela-story-aside[data-side="center"] {
+    --unlock-x: 0px;
+  }
+
+  .leela-story-aside.is-open.is-unlocking {
+    animation:
+      iosUnlockOpacity 220ms ease-out both,
+      iosUnlockChassis 480ms cubic-bezier(0.22, 1.12, 0.36, 1) both;
+  }
+
+  .leela-story-aside.is-open.is-unlocking .leela-aside-layer[data-layer="2"] {
+    animation:
+      iosUnlockOpacity 220ms ease-out 55ms both,
+      iosUnlockLayer 470ms cubic-bezier(0.22, 1.14, 0.36, 1) 55ms both;
+  }
+
+  .leela-story-aside.is-open.is-unlocking .leela-aside-layer[data-layer="3"] {
+    animation:
+      iosUnlockOpacity 220ms ease-out 115ms both,
+      iosUnlockLayer 470ms cubic-bezier(0.22, 1.14, 0.36, 1) 115ms both;
+  }
+
+  .leela-story-aside.is-open.is-unlocking .leela-aside-layer[data-layer="4"] {
+    animation:
+      iosUnlockOpacity 230ms ease-out 175ms both,
+      iosUnlockLayer 480ms cubic-bezier(0.22, 1.14, 0.36, 1) 175ms both;
+  }
+
+  .leela-story-aside.is-open.is-unlocking .leela-aside-layer[data-layer="5"] {
+    animation:
+      iosUnlockOpacity 230ms ease-out 230ms both,
+      iosUnlockLayer 470ms cubic-bezier(0.22, 1.14, 0.36, 1) 230ms both;
+  }
+
+  @supports (animation-timing-function: linear(0, 1)) {
+    .leela-story-aside.is-open.is-unlocking {
+      animation-timing-function:
+        ease-out,
+        linear(0, 0.018 1.4%, 0.072 2.9%, 0.25 6.2%, 0.74 14%, 0.97 21%, 1.036 28%, 1.018 40%, 0.997 58%, 1);
+    }
+
+    .leela-story-aside.is-open.is-unlocking .leela-aside-layer {
+      animation-timing-function:
+        ease-out,
+        linear(0, 0.018 1.4%, 0.072 2.9%, 0.25 6.2%, 0.74 14%, 0.97 21%, 1.036 28%, 1.018 40%, 0.997 58%, 1);
+    }
+  }
+
+  .leela-aside-story-card.is-translating,
+  .leela-aside-essence-card.is-translating {
+    animation: iosTranslateMorph 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Layer 2: Header */
+.leela-aside-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.leela-aside-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.leela-aside-serial {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.62rem;
+  border-radius: 9999px;
+  background: rgba(240, 203, 125, 0.16);
+  border: 1px solid rgba(240, 203, 125, 0.42);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-gold);
+}
+
+.leela-aside-category {
+  font-family: var(--font-hindi);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.84);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+.leela-aside-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.leela-aside-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.leela-aside-title-hindi {
+  font-family: var(--font-hindi);
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.88);
+}
+
+.leela-aside-title-english {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.84);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.88);
+}
+
+.leela-aside-close-btn {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, scale 0.2s ease;
+}
+
+.leela-aside-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+}
+
+/* Layer 3: Sanskrit Original Plaque & Translator Controls (Inner Frosted Glass Box) */
+.leela-aside-sanskrit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 15px;
+  background: rgba(16, 22, 36, 0.68);
+  backdrop-filter: blur(28px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.06);
+  border: 1px solid rgba(240, 203, 125, 0.34);
+  border-top-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.leela-aside-sanskrit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.leela-aside-source-tag {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent-gold);
+}
+
+.leela-aside-pin-badge {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.12rem 0.45rem;
+  border-radius: 9999px;
+  background: rgba(85, 230, 193, 0.18);
+  border: 1px solid rgba(85, 230, 193, 0.45);
+  color: #88f7dc;
+}
+
+.leela-aside-sanskrit-verse {
+  margin: 0;
+  font-family: var(--font-hindi);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #fff6dc;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+.leela-aside-translator-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.translator-label {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.translator-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.translator-pill {
+  padding: 0.28rem 0.68rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-hindi);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.translator-pill:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.translator-pill.active {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32), rgba(240, 203, 125, 0.26));
+  border-color: rgba(255, 232, 166, 0.68);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Layer 4: Full Translatable Story Card (Inner Frosted Glass Box) */
+.leela-aside-story-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.9rem 1rem;
+  border-radius: 15px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(22, 28, 46, 0.62) 100%);
+  backdrop-filter: blur(28px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-top-color: rgba(255, 255, 255, 0.44);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.leela-aside-story-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.leela-aside-lang-indicator {
+  font-family: var(--font-display);
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #88f7dc;
+}
+
+.leela-aside-story-scroll {
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 0.35rem;
+}
+
+.leela-aside-story-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.leela-aside-story-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 9999px;
+}
+
+.leela-aside-story-scroll::-webkit-scrollbar-thumb {
+  background: rgba(240, 203, 125, 0.42);
+  border-radius: 9999px;
+}
+
+.leela-aside-story-text {
+  margin: 0;
+  font-family: var(--font-hindi);
+  font-size: 0.93rem;
+  font-weight: 400;
+  line-height: 1.72;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.leela-aside-story-text[lang="en"] {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.66;
+}
+
+/* Layer 5: Divine Essence Footer (Inner Frosted Glass Box) */
+.leela-aside-essence-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.72rem 0.95rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(240, 203, 125, 0.16) 0%, rgba(28, 30, 44, 0.62) 100%);
+  backdrop-filter: blur(26px) saturate(180%) brightness(1.05);
+  -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.05);
+  border: 1px solid rgba(240, 203, 125, 0.34);
+  border-top-color: rgba(255, 255, 255, 0.32);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.leela-aside-essence-label {
+  font-family: var(--font-display);
+  font-size: 0.59rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent-gold);
+}
+
+.leela-aside-essence-text {
+  margin: 0;
+  font-family: var(--font-hindi);
+  font-size: 0.83rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgba(255, 250, 236, 0.92);
+}
+
+.leela-aside-essence-text[lang="en"] {
+  font-family: var(--font-body);
+  font-style: italic;
+}
+
+@media (max-width: 860px) {
+  .leela-story-aside {
+    left: 50% !important;
+    top: 50% !important;
+    width: min(520px, calc(100vw - 1.5rem)) !important;
+    max-height: 82dvh;
+    translate: -50% -50%;
+  }
+
+  .leela-aside-story-scroll {
+    max-height: 30dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leela-story-aside {
+    transform: none;
+    transition: opacity 0.14s ease, visibility 0.14s ease;
+  }
+
+  .leela-story-aside.is-open {
+    transform: none;
+  }
 }
 
 

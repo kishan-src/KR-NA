@@ -1019,6 +1019,7 @@ document.addEventListener('DOMContentLoaded', () => {
     "illustrationSvg": "<svg class=\"leela-svg-art\" viewBox=\"0 0 320 140\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <defs>\n        <linearGradient id=\"grad_l_50\" x1=\"0\" y1=\"0\" x2=\"320\" y2=\"140\" gradientUnits=\"userSpaceOnUse\">\n          <stop offset=\"0%\" stop-color=\"#190C03\"/>\n          <stop offset=\"60%\" stop-color=\"#451F07\"/>\n          <stop offset=\"100%\" stop-color=\"#190C03\"/>\n        </linearGradient>\n        <radialGradient id=\"halo_50\" cx=\"50%\" cy=\"45%\" r=\"45%\">\n          <stop offset=\"0%\" stop-color=\"#F39C12\" stop-opacity=\"0.35\"/>\n          <stop offset=\"65%\" stop-color=\"#FF4757\" stop-opacity=\"0.1\"/>\n          <stop offset=\"100%\" stop-color=\"transparent\"/>\n        </radialGradient>\n      </defs>\n      <!-- Background Sky / Atmosphere -->\n      <rect width=\"320\" height=\"140\" rx=\"8\" fill=\"url(#grad_l_50)\"/>\n      <circle cx=\"160\" cy=\"65\" r=\"75\" fill=\"url(#halo_50)\"/>\n      <!-- Ambient Stars -->\n      <circle cx=\"45\" cy=\"25\" r=\"1.2\" fill=\"#FFFFFF\" opacity=\"0.7\"/>\n      <circle cx=\"85\" cy=\"40\" r=\"0.9\" fill=\"#FFFFFF\" opacity=\"0.5\"/>\n      <circle cx=\"270\" cy=\"30\" r=\"1.3\" fill=\"#FFFFFF\" opacity=\"0.65\"/>\n      <circle cx=\"230\" cy=\"45\" r=\"0.8\" fill=\"#FFFFFF\" opacity=\"0.5\"/>\n      <circle cx=\"35\" cy=\"95\" r=\"1\" fill=\"#FFFFFF\" opacity=\"0.4\"/>\n      <circle cx=\"285\" cy=\"85\" r=\"1.1\" fill=\"#FFFFFF\" opacity=\"0.6\"/>\n\n      <!-- Sacred Central Motif -->\n      <g transform=\"translate(160, 65)\">\n        <!-- Outer Halo Ring -->\n        <circle cx=\"0\" cy=\"0\" r=\"38\" stroke=\"#F39C12\" stroke-width=\"1.2\" stroke-dasharray=\"2 3\" opacity=\"0.6\"/>\n        <circle cx=\"0\" cy=\"0\" r=\"28\" stroke=\"#F39C12\" stroke-width=\"1\" opacity=\"0.4\"/>\n        \n        <!-- Center Symbol: Krishna Peacock Feather & Flute Emblem -->\n        <!-- Flute diagonal -->\n        <line x1=\"-24\" y1=\"12\" x2=\"24\" y2=\"-12\" stroke=\"#F39C12\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n        <circle x=\"-8\" y=\"4\" r=\"1\" fill=\"#190C03\"/>\n        <circle x=\"0\" y=\"0\" r=\"1\" fill=\"#190C03\"/>\n        <circle x=\"8\" y=\"-4\" r=\"1\" fill=\"#190C03\"/>\n        \n        <!-- Sacred Peacock Feather Crown -->\n        <path d=\"M-10 6 C -18 -6, -8 -24, 6 -20 C 14 -18, 12 -4, 2 0\" stroke=\"#FF4757\" stroke-width=\"1.8\" fill=\"#FF4757\" fill-opacity=\"0.25\"/>\n        <ellipse cx=\"-2\" cy=\"-12\" rx=\"4.5\" ry=\"6\" fill=\"#F39C12\" fill-opacity=\"0.8\"/>\n        <circle cx=\"-2\" cy=\"-12\" r=\"2.2\" fill=\"#190C03\"/>\n        \n        <!-- Auspicious Star Sparkle -->\n        <circle cx=\"20\" cy=\"-10\" r=\"1.4\" fill=\"#FFFFFF\"/>\n        <circle cx=\"-18\" cy=\"9\" r=\"1.2\" fill=\"#FFFFFF\"/>\n      </g>\n    </svg>"
   }
 ];
+  window.KRISHNA_LEELAS = KRISHNA_LEELAS;
 
   const CHAPTER_PAGES = {
     1: { hi: "बाल व गोकुल लीला", en: "Gokul & Infancy Pastimes", range: "लीला 1 - 10", count: 10 },
@@ -1074,11 +1075,21 @@ document.addEventListener('DOMContentLoaded', () => {
         <p class="leela-verse-hindi">${quotedHindi}</p>
         <p class="leela-verse-english">${quotedEnglish}</p>
       </div>
+      <div class="leela-card-actions">
+        <span class="leela-card-lang-hint">संस्कृत • हिन्दी • English</span>
+        <button type="button" class="leela-story-trigger" aria-expanded="false">
+          <span>पूर्ण कथा • FULL STORY</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.2" fill="none" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
     `;
     return card;
   }
 
   function renderPage(pageSelection, shouldScroll = true) {
+    if (window.closeLeelaAside) window.closeLeelaAside();
     currentPage = pageSelection;
 
     // Update Top Page Tab Buttons
@@ -1206,6 +1217,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const initialPage = urlParams.get('page') || '1';
   renderPage(initialPage, false);
+  if (window.initLeelaAsideController) window.initLeelaAsideController();
 
   showToast('🌸 श्री कृष्ण लीला अमृत • दिव्य सचित्र ग्रंथ में आपका स्वागत है');
 });
